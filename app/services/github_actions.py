@@ -1,6 +1,7 @@
 import json
 import requests
 from fastapi import HTTPException
+
 from app.core.config import settings
 
 

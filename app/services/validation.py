@@ -1,5 +1,6 @@
 import re
 from fastapi import HTTPException
+
 from app.core.config import settings
 from app.models.schemas import ProvisionRequestCreate
 
@@ -22,5 +23,9 @@ def validate_request(payload: ProvisionRequestCreate) -> None:
 
     required_tags = ["application", "owner", "environment"]
     for tag in required_tags:
-        if tag not in payload.tags or not payload.tags: 
+        if tag not in payload.tags or not payload.tags[tag]:
             raise HTTPException(status_code=400, detail=f"Missing required tag: {tag}")
+
+
+def approval_required(environment: str) -> bool:
+    return environment in settings.approval_envs

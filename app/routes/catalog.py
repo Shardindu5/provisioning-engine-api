@@ -1,5 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from app.models.schemas import CatalogItem
+from app.deps.auth import get_current_user
 
 router = APIRouter(prefix="/api/v1/catalog", tags=["catalog"])
 
@@ -36,5 +37,5 @@ CATALOG = [
 
 
 @router.get("", response_model=list[CatalogItem])
-def list_catalog():
+def list_catalog(_=Depends(get_current_user)):
     return CATALOG
