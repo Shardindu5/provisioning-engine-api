@@ -1,3 +1,4 @@
+from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,16 +9,35 @@ class Settings(BaseSettings):
     app_port: int = 8000
     cors_origins: str = "http://localhost:5173"
 
-    entra_tenant_id: str
-    entra_api_audience: str
+    # Runtime auth/bootstrap config
+    entra_spa_client_id: str = ""
+    entra_authority: str = "https://login.microsoftonline.com/common"
+    entra_api_scope: str = ""
+    entra_api_audience: str = ""
 
-    github_owner: str
-    github_repo: str
+    # Optional tenant restrictions for multitenant API validation
+    allowed_tenant_ids: str = ""
+
+    # Personal Microsoft accounts allowed or not
+    allow_personal_accounts: bool = True
+
+    # GitHub / workflow config
+    github_owner: str = ""
+    github_repo: str = ""
     github_workflow_file: str = "apply-manual.yml"
     github_ref: str = "main"
-    github_token: str
-    github_webhook_secret: str
+    github_token: str = ""
+    github_webhook_secret: str = ""
 
+    
+    # New OBO settings
+    entra_tenant_id: str = ""
+    entra_backend_client_id: str = ""
+    entra_backend_client_secret: str = ""
+    arm_scope: str = "https://management.azure.com/.default"
+
+
+    # Governance config
     azure_allowed_locations: str = "centralindia,eastus,westeurope"
     azure_allowed_environments: str = "dev,test,stage,prod"
     azure_allowed_template_keys: str = "resource-group,vm-linux,storage-account,aks"
@@ -27,32 +47,39 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property
-    def cors_origin_list(self):
+    def cors_origin_list(self) -> List[str]:
         return [x.strip() for x in self.cors_origins.split(",") if x.strip()]
 
     @property
-    def allowed_locations(self):
+    def allowed_locations(self) -> List[str]:
         return [x.strip() for x in self.azure_allowed_locations.split(",") if x.strip()]
 
     @property
-    def allowed_environments(self):
+    def allowed_environments(self) -> List[str]:
         return [x.strip() for x in self.azure_allowed_environments.split(",") if x.strip()]
 
     @property
-    def allowed_template_keys(self):
+    def allowed_template_keys(self) -> List[str]:
         return [x.strip() for x in self.azure_allowed_template_keys.split(",") if x.strip()]
 
     @property
-    def approval_envs(self):
+    def approval_envs(self) -> List[str]:
         return [x.strip() for x in self.approval_required_environments.split(",") if x.strip()]
 
     @property
-    def issuer(self):
-        return f"https://login.microsoftonline.com/{self.entra_tenant_id}/v2.0"
+    def allowed_tenants(self) -> List[str]:
+        return [x.strip() for x in self.allowed_tenant_ids.split(",") if x.strip()]
 
     @property
-    def jwks_url(self):
-        return f"https://login.microsoftonline.com/{self.entra_tenant_id}/discovery/v2.0/keys"
+    def is_github_configured(self) -> bool:
+        return all([
+            self.github_owner,
+            self.github_repo,
+            self.github_workflow_file,
+            self.github_ref,
+            self.github_token
+        ])
 
 
 settings = Settings()
+

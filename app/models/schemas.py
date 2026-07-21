@@ -10,13 +10,6 @@ class CatalogItem(BaseModel):
     parameters: List[str]
 
 
-class SubscriptionItem(BaseModel):
-    subscriptionId: str
-    displayName: str
-    state: Optional[str] = None
-    tenantId: Optional[str] = None
-
-
 class CurrentUser(BaseModel):
     name: str
     username: str
@@ -24,9 +17,16 @@ class CurrentUser(BaseModel):
     is_approver: bool
 
 
+class SubscriptionItem(BaseModel):
+    subscriptionId: str
+    displayName: str
+    state: Optional[str] = None
+    tenantId: Optional[str] = None
+
+
 class ProvisionRequestCreate(BaseModel):
     template_key: str
-    subscription_id: str
+    subscription_id: str = ""
     subscription_display_name: str = ""
     environment: str
     location: str
@@ -43,7 +43,7 @@ class ProvisionRequestCreate(BaseModel):
 class ProvisionRequestRead(BaseModel):
     request_id: str
     template_key: str
-    subscription_id: str
+    subscription_id: str = ""
     subscription_display_name: str = ""
     environment: str
     location: str
